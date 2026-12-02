@@ -27,6 +27,9 @@
 .pp-ol{padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px}
 .pp-ol h4{margin:0 0 4px;font-size:14.5px}
 .pp-ol div{padding:3px 0;cursor:default}.pp-ol div:hover{background:#fffbea}
+.pp-plan{position:relative}.pp-htags{position:absolute;inset:0;pointer-events:none}
+.pp-htag{position:absolute;transform:translate(-50%,-50%);background:rgba(38,50,56,.92);color:#fff;font-size:15px;font-weight:700;line-height:1;padding:5px 8px;border-radius:7px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#pp:not(.otab) .pp-htags{display:none}
 .pp-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:8px;font-size:15px}
 .pp-bar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer}
 .pp-bar button:hover{border-color:var(--accent)}
@@ -137,7 +140,7 @@ for(const o of D.outs){const ix=o.x+o.n[0]*.3,iy=o.y+o.n[1]*.3,cl=o.g?'out w':(o
   for(const d of [-.08,.08])el('line',{x1:ix+tx*d-o.n[0]*.34,y1:iy+ty*d-o.n[1]*.34,x2:ix+tx*d-o.n[0]*.02,y2:iy+ty*d-o.n[1]*.02},g);
   el('circle',{cx:ix,cy:iy,r:.5,class:'hit'},g);
   const t=`<b>${o.label}</b> · ${o.at} · <b>${o.h}" to centre</b>`;o.el=g;g.addEventListener('mouseenter',()=>{show(t);if(o.g)hl(o.g,true);});g.addEventListener('mouseleave',()=>{if(o.g)hl(o.g,false);});
-  g.addEventListener('click',()=>{show(t);if(o.tag){o.tag.remove();o.tag=null;return;}const tx=ix+o.n[0]*.9,ty=iy+o.n[1]*.9;const tg=el('g',{class:'htag'},Lht);el('rect',{x:tx-.55,y:ty-.27,width:1.1,height:.54,rx:.12},tg);const tt=el('text',{x:tx,y:ty+.02},tg);tt.textContent=`${o.h}"`;o.tag=tg;});}
+  g.addEventListener('click',()=>{show(t);if(o.tag){o.tag.remove();o.tag=null;return;}const tg=document.createElement('div');tg.className='pp-htag';tg.textContent=`${o.h}"`;tg.dataset.x=ix+o.n[0]*.95;tg.dataset.y=iy+o.n[1]*.95;HT.appendChild(tg);placeTag(tg);o.tag=tg;});}
 function drawDisp(fx_,fy_,g){const X=fx_-.12,Y=fy_,q=(a,b)=>`${(X+a).toFixed(3)},${(Y+b).toFixed(3)}`;const gd=el('g',{transform:`translate(${fx_} ${fy_}) scale(1.6) translate(${-fx_} ${-fy_})`},g);   // garbage-disposal glyph: cap, motor body, sink flange, tapered grinder, cord + plug
     el('rect',{x:X-.17,y:Y-.5,width:.34,height:.11,rx:.05,class:'b dsp'},gd);el('line',{x1:X,y1:Y-.39,x2:X,y2:Y-.31,class:'dsp'},gd);
     el('rect',{x:X-.27,y:Y-.31,width:.54,height:.3,rx:.07,class:'b dsp'},gd);el('rect',{x:X-.34,y:Y-.01,width:.68,height:.1,rx:.04,class:'b dsp'},gd);
@@ -146,6 +149,9 @@ function drawDisp(fx_,fy_,g){const X=fx_-.12,Y=fy_,q=(a,b)=>`${(X+a).toFixed(3)}
     el('rect',{x:X+.6,y:Y-.3,width:.16,height:.2,rx:.04,class:'b dsp',transform:`rotate(-35 ${X+.68} ${Y-.2})`},gd);
     for(const d of [-.05,.05])el('line',{x1:X+.72+d,y1:Y-.34,x2:X+.8+d,y2:Y-.44,class:'dsp',transform:`rotate(-35 ${X+.68} ${Y-.2})`},gd);}
 {const od=D.outs.find(o=>o.k==='sb_disp');if(od){const gg=el('g',{class:'fx disp'},Lout);drawDisp(29.75,19.05,gg);if(od.g)G[od.g].els.push(gg);gg.addEventListener('mouseenter',()=>{show('<b>Garbage disposal</b> under the sink — plugs into the switched sink-base receptacle (S16)');hl(od.g,true);});gg.addEventListener('mouseleave',()=>hl(od.g,false));gg.addEventListener('click',()=>toggle(od.g));}}
+const HT=document.createElement('div');HT.className='pp-htags';svg.parentNode.appendChild(HT);
+function placeTag(tg){const p=svg.createSVGPoint();p.x=+tg.dataset.x;p.y=+tg.dataset.y;const m=svg.getScreenCTM(),q=p.matrixTransform(m),R=svg.parentNode.getBoundingClientRect();tg.style.left=(q.x-R.left)+'px';tg.style.top=(q.y-R.top)+'px';}
+addEventListener('resize',()=>{for(const tg of HT.children)placeTag(tg);});
 // switches
 const SWEL={};
 for(const s of D.sw){const n=s.n,tx=-n[1],ty=n[0],k=s.gangs.length,bx=s.x+n[0]*.72,by=s.y+n[1]*.72;SWEL[s.id]=[];s.out=s.gangs.every(gg=>D.groups[gg.g].out);const LS=s.out?Lsw2:Lsw;
@@ -184,7 +190,7 @@ for(const rm of Object.keys(byRoom).sort()){const d=document.createElement('div'
   sideOut.appendChild(d);}
 for(const b of document.querySelectorAll('#pp .pp-tabs button'))b.addEventListener('click',()=>{const t=b.dataset.tab;
   for(const x of document.querySelectorAll('#pp .pp-tabs button'))x.classList.toggle('on',x===b);
-  svg.classList.toggle('tab-light',t==='light');svg.classList.toggle('tab-out',t==='out');
+  svg.classList.toggle('tab-light',t==='light');svg.classList.toggle('tab-out',t==='out');document.getElementById('pp').classList.toggle('otab',t==='out');
   side.hidden=t!=='light';sideOut.hidden=t!=='out';
   for(const x of document.querySelectorAll('#pp .lt'))x.hidden=t!=='light';for(const x of document.querySelectorAll('#pp .ot'))x.hidden=t!=='out';
   show(t==='light'?'Click a switch (or a light) to turn its lights on and off. Hover or tap anything for details.':`${D.outs.length} receptacles. Hover or tap one (or a row in the list) for its type, height and position.`);});
